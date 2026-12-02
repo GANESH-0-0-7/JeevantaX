@@ -1,15 +1,21 @@
-import { GoogleGenAI } from "@google/genai";
+﻿import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 
-dotenv.config();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
+const MODELS = ["gemini-3.6-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export const symptom = async (desc) => {
-  try {
-    const prompt = `
+  const prompt = `
 You are an experienced medical AI assistant.
 
 A patient reports:
@@ -33,15 +39,32 @@ Return ONLY this format:
 Keep the answer below 250 words.
 `;
 
-   const response = await ai.models.generateContent({
-  model: "gemini-3.6-flash",
-  contents: prompt,
-});
+  let lastError;
 
-    return response.text;
-
-  } catch (error) {
-    console.error("Gemini Error:", error);
-    throw error;
+  for (const model of MODELS) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: prompt,
+        });
+        if (response?.text) {
+          return response.text;
+        }
+      } catch (error) {
+        lastError = error;
+        const status = error?.status ?? error?.code;
+        const isTransient = status === 503 || status === 429;
+        console.error(`Gemini Error (${model}, attempt ${attempt}):`, error?.message || error);
+        if (!isTransient) {
+          throw error;
+        }
+        if (attempt < 2) {
+          await sleep(800 * attempt);
+        }
+      }
+    }
   }
+
+  throw lastError;
 };
