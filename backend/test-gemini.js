@@ -1,3 +1,4 @@
+
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 
@@ -7,14 +8,14 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
-console.log("Key prefix:", process.env.GEMINI_API_KEY.substring(0, 12));
-
 try {
-  const models = await ai.models.list();
+  const response = await ai.models.generateContent({
+    model: "gemini-3.5-flash",
+    contents: "Explain what Java Spring Boot is in two simple sentences.",
+  });
 
-  for await (const model of models) {
-    console.log(model.name);
-  }
-} catch (e) {
-  console.error(e);
+  console.log("Gemini API is working!");
+  console.log("Response:", response.text);
+} catch (error) {
+  console.error("Gemini API Error:", error.message);
 }

@@ -43,12 +43,12 @@ const allowedOrigins = [
   "https://jeevanta-x-alpha.vercel.app",
 ];
 
-console.log("🌐 Allowed Origins:", allowedOrigins);
+console.log(" Allowed Origins:", allowedOrigins);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      console.log("📥 Incoming Origin:", origin);
+      console.log("Incoming Origin:", origin);
 
       // Allow Postman, curl, mobile apps
       if (!origin) {
@@ -56,11 +56,11 @@ app.use(
       }
 
       if (allowedOrigins.includes(origin)) {
-        console.log("✅ Origin Allowed:", origin);
+        console.log(" Origin Allowed:", origin);
         return callback(null, true);
       }
 
-      console.log("❌ Origin Blocked:", origin);
+      console.log(" Origin Blocked:", origin);
       console.log("Allowed Origins:", allowedOrigins);
 
       return callback(new Error("Not allowed by CORS"));
@@ -86,7 +86,7 @@ app.use(
 );
 
 // Handle preflight requests
-app.options("*", cors());
+app.options('/{*splat}', cors());
 
 // =======================
 // API Routes
@@ -137,8 +137,8 @@ const startServer = async () => {
     await connectDB();
 
     app.listen(PORT, () => {
-      console.log(`🚀 Server running on port ${PORT}`);
-      console.log("✅ MongoDB Connected Successfully");
+      console.log(` Server running on port ${PORT}`);
+      console.log("MongoDB Connected Successfully");
     });
   } catch (error) {
     console.error("❌ Failed to start server");
